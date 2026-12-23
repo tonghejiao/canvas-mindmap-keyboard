@@ -1,10 +1,10 @@
 # canvas-mindmap-keyboard
 
-> Keyboard-first MindMap overlay for Obsidian Canvas: Tab/Enter/Arrow driven, auto-layout, auto-size, **plus collapse/expand, a right-click context menu, drag-to-re-parent, checklist progress indicator, and bilingual settings**.
+> Keyboard-first MindMap overlay for Obsidian Canvas: Tab/Enter/Arrow driven, auto-layout, auto-size, **plus collapse/expand, a right-click context menu, drag-to-re-parent, checklist progress indicator, bilingual settings, and branch focus (new in 1.2.2)**.
 >
-> 一个以键盘操作为主的 Obsidian Canvas 思维导图插件：Tab/Enter/方向键驱动、自动布局、自动调整节点尺寸，**并在 1.1.8 中新增了折叠/展开、右键菜单与拖拽改挂父节点，在 1.1.9 中新增清单进度指示器与中英双语设置界面，在 1.2.0 中修复了新建节点进入编辑时边框缩窄的问题，在 1.2.1 中修复了手工拖动连接线刚拖出就消失的问题**。
+> 一个以键盘操作为主的 Obsidian Canvas 思维导图插件：Tab/Enter/方向键驱动、自动布局、自动调整节点尺寸，**并在 1.1.8 中新增了折叠/展开、右键菜单与拖拽改挂父节点，在 1.1.9 中新增清单进度指示器与中英双语设置界面，在 1.2.0 中修复了新建节点进入编辑时边框缩窄的问题，在 1.2.1 中修复了手工拖动连接线刚拖出就消失的问题，在 1.2.2 中新增聚焦分支（只显示选中节点及其下级、状态条面包屑导航、Esc 退出聚焦）**。
 >
-> ⚠️ **版本说明**：现行 **1.2.1（2026-11-12）** 是以线上稳定版 1.2.0 为基线的连线修复版；9 月那个同名「md 笔记内进度条」1.2.1 实验版当时因 CM6 导入缺失导致插件整体加载失败，已回退、**从未发布**，其说明保留在下方仅供查阅。
+> ⚠️ **版本说明**：现行 **1.2.2（2026-12-23）** 在 1.2.1 连线修复版的基础上新增**聚焦分支**功能（详见下方「New in 1.2.2」一节）；1.2.1（2026-11-12）是以线上稳定版 1.2.0 为基线的连线修复版。
 
 ---
 
@@ -49,8 +49,8 @@
 | **Right-click context menu** (new in 1.1.8) | **5 items: add child / add sibling / collapse / expand / expand-next-level.** | **File name contains the configured keyword (`mindmap` by default, editable in settings)** |
 | **Drag a node onto another to re-parent** (new in 1.1.8) | **Drag node A (with its whole subtree) over node B → A is detached from its old parent and appended as B's last child.** | **File name contains the configured keyword + drag enabled** |
 | **Drag to reorder sibling nodes / 拖动节点调整兄弟排序** | **Obsidian Canvas native: drop a node onto another node to re-parent it; the dropped node's position among its siblings follows the drop. Since 1.1.8 the plugin's drag-to-re-parent handles this with cycle-safety and touch support (a node dropped onto its ancestor is flattened to the same level).** | **File name contains the configured keyword + drag enabled** |
-| ~~Markdown checklist progress bar / 笔记内进度条~~ (**1.2.1 实验版 · 已废弃，现行版本不含**) | ⛔ **未发布功能**：2026-09-13 的实验版因 CM6 导入缺失导致插件整体加载失败，已回退。现行 1.2.1（2026-11-12）不含此功能，请勿按本节操作。仅画布节点上的清单进度指示器（1.1.9）有效。 | — |
 | **Checklist progress indicator** (new in 1.1.9) | **Parses `- [ ]` / `- [x]` and shows the completion ratio — a capsule bar above the node's top border (done/remaining two-colour + salmon-flesh striations) or a pie ring in the top-left corner. Optional junction percentage badge above the seam and an optional `n/N` counter directly below that badge (just under the bar, inside the node frame; pinned to the inner top-left/right corner at `0%`/`100%`); adjustable bar length and height.** | **Enabled in settings; works on any `.canvas`** |
+| **Branch focus / 聚焦分支** (new in 1.2.2) | **Right-click a node → Focus this branch: only that node and its descendants stay visible; ancestor nodes are temporarily hidden from the view (not deleted, the canvas file is never modified). Comes with a floating status bar, clickable breadcrumbs, view auto-fit, and `Esc` to exit. See the "New in 1.2.2" section below.** | **File name contains the configured keyword** |
 
 ---
 
@@ -210,36 +210,29 @@ Right-click any canvas node to get 5 actions:
 
 ---
 
-## 1.2.1 实验版（2026-09-13 · 已废弃，从未发布）
+## New in 1.2.2 / 1.2.2 新增功能：聚焦分支 Focus branch
 
-> ⛔ **本节内容不属于现行版本**：该实验版（普通笔记内 `cmk-todolist` 围栏进度条）因 CM6 导入缺失导致整个插件加载失败，当日即回退到 1.2.0。下面的文字仅作历史记录，**现行 1.2.1 请见下一节**。
-> ⛔ This section describes an abandoned experiment (it never shipped). See the next section for the shipping 1.2.1.
+**EN** — Select a node and focus its branch: only that node and its descendants stay visible on the canvas; all ancestor nodes are temporarily hidden from the view (**not deleted** — the canvas file is never modified). A floating status bar shows where you are, with clickable breadcrumbs to jump between levels, and `Esc` exits focus by default. Focus state is in-memory only and resets to the full map when the canvas is reopened.
 
-### Feature: checklist progress bar inside normal markdown notes — 普通笔记内进度条（未发布）
+- **Focus this branch** — right-click any node → **Focus this branch / 聚焦此分支**; the view auto-fits the visible subtree.
+- **Focus status bar** — the canvas top shows「聚焦中」+ the breadcrumb path `全图 › root › … › current node` + an「退出」(Exit) button; click any breadcrumb level to re-focus that node, click「全图」to return to the full map.
+- **Exit focus** — press `Esc` (default shortcut, implemented via Obsidian's official `Scope` mechanism — it yields to node editing, dragging, and open dialogs), click the「退出」button, or run the focus command again on the currently focused node.
+- **Commands & hotkeys** — two new commands in the palette: **Focus selected branch / 聚焦选中分支** and **Exit focus / 退出聚焦**. Bind a hotkey to the focus command: pressing it on the same node exits focus; pressing it on another node switches focus to that node.
+- **Interaction guards** — arrow-key navigation never lands on hidden nodes; pressing `Enter` under focus creates a child node of the focused one; collapse/expand keeps working inside the focused subtree; the viewport fit excludes descendants hidden by collapse.
+- **Zero data writes** — focus only toggles view visibility (`display:none`); `canvas.json` and node coordinates are untouched; exiting focus restores the full map.
 
-**EN**
-- New setting **"Enable in normal notes"** under Checklist progress.
-- In any `.md` note, insert a `cmk-todolist` **fenced code block**:
-  ````
-  ```cmk-todolist
-  ```
-  ````
-  The plugin shows the same capsule progress bar used on canvas nodes — counting `- [ ]` / `- [x]` items in the current section (between the nearest headings) and displaying `done/total` with the merged percentage badge.
-- Works in both **Reading** view (markdown post-processor swaps the rendered `<pre>`) and **Live Preview** (a high-precedence CodeMirror decoration replaces the code block with the bar, updating as you toggle items). Bar width is fixed at ≈15 Chinese characters / 30 English characters.
+**中文** —— 选中某个节点后聚焦其分支：画布上只显示该节点及其下级节点，所有上级节点与无关分支在视图中暂时隐藏（**不是删除**，画布数据不会被修改）。画布顶部悬浮状态条标示当前聚焦位置，面包屑可点击逐级跳转，默认按 `Esc` 退出聚焦。聚焦状态为内存态，重开画布自动恢复全图。
 
-**中文**
-- 清单进度设置下新增「在普通笔记中启用」开关。
-- 在任意 `.md` 笔记里插入 `cmk-todolist` **围栏代码块**：
-  ````
-  ```cmk-todolist
-  ```
-  ````
-  即可显示与画布节点同款的胶囊进度条：统计当前小节（相邻标题之间）的 `- [ ]` / `- [x]` 完成度，并以合并徽标显示 `已完成/总数`。
-- 阅读模式与实时预览均生效（实时预览下以高优先级 CodeMirror 装饰把代码块整体替换为进度条，勾选即更新）；进度条宽度固定约 15 个汉字 / 30 个英文字符。
+- **聚焦此分支** —— 右键任意节点 → **聚焦此分支**，视野自动适配可见子树。
+- **聚焦状态条** —— 画布顶部显示「聚焦中」+ 面包屑路径 `全图 › 根 › … › 当前聚焦节点` +「退出」按钮；点击任一级面包屑切换聚焦到该节点，点「全图」返回全图。
+- **退出聚焦** —— 按 `Esc`（默认快捷键，经 Obsidian 官方 `Scope` 机制实现，节点编辑中、拖拽中、弹窗打开时自动让位给原生行为）、点「退出」按钮、或对当前聚焦节点再次执行聚焦命令。
+- **命令与快捷键** —— 命令面板新增 **「聚焦选中分支 / Focus selected branch」** 与 **「退出聚焦 / Exit focus」** 两条命令。给聚焦命令绑定快捷键后：对同一节点再按 = 退出聚焦；选中其他子节点再按 = 切换为聚焦该节点。
+- **交互守卫** —— 方向键导航不会落到隐藏节点；聚焦态按 `Enter` 为聚焦节点新建子节点；聚焦子树内折叠/展开照常可用；视野适配会排除子树内被折叠隐藏的后代。
+- **零数据写入** —— 聚焦仅切换视图可见性（`display:none`），不写 `canvas.json`、不改节点坐标；退出聚焦即恢复全图。
 
 ---
 
-## 现行 1.2.1（2026-11-12）：修复手工拖动连接线刚拖出就消失
+## 1.2.1（2026-11-12）：修复手工拖动连接线刚拖出就消失
 
 **现象**：画布上先建好一个自由节点，再从已纳入导图树的某节点**右侧边框中点**手工拖连接线过去，线经常刚拖出就消失，要试几次才能连上。
 
@@ -258,21 +251,10 @@ Right-click any canvas node to get 5 actions:
 | ③ 兜底 | 真实的 `relayoutCanvas()` / `relayoutOneTree()` 在 `MM_POINTER.down === true` 时直接返回（只覆盖「指针物理按下」瞬间，松手后一切正常，不会误伤右键菜单 / 命令触发的重排） |
 | ④ 区分拖线与拖节点 | `setupDragReattach()` 忽略落在节点**边框带**（距边缘内 12 px / 外 16 px）的 `pointerdown`——这正是四个原生连接手柄与缩放手柄的位置；从节点中心拖动仍然正常改挂父节点 |
 
-### 验证
-
-`test_edge_drag.cjs` 从**真实部署的 main.js** 加载插件类（真实 `onload` / `updateSelection` 补丁 / `autoLayout` / `debounceRelayout*` / `setupDragReattach`），模拟指针序列：
-
-- 对改前基线产物：`--baseline` **2/2 复现**「拖线期间发生 `importData()`」；
-- 对 1.2.1：**6/6 通过**——拖拽期间不重写画布、松手后恢复正常排版、真实重排方法按下时跳过、边框中点不误判改挂、**从节点中心拖动仍能改挂**（既有功能回归）。
-
-`patch_edge_drag.cjs` 为幂等补丁脚本：默认 dry-run，`--apply` 才写盘并自动留时间戳备份，重复执行输出 `SKIP ... already applied`。构建标记 `1.2.1 / 2026-11-12 / fix-edge-drag-disappear` 仍按三件套（命令面板 / 控制台 / `document.body.dataset.mmBuild`）并在 `data-mm-sig` 首项。
-
 ### 使用注意
 
 - 从节点**边框中点**拖线现在完全交给 Canvas 原生；若想「拖动节点改挂父节点」，请从节点**中间/文字区**起拖（边框带 12 px 内不再触发改挂）。
 - 手工拉出的默认是**主色边**，插件会把它当作父子关系并纳入自动排版；若只想画一条「参见 / 依赖」这类关联而不想让自由节点被排进树里，请把这条边改成**彩色**（见「Colored edges are excluded from auto layout」一节）。
-- 本次是**在 1.2.0 生产 bundle 上打补丁**（该插件历史上一直如此维护），源码目录里的 `main.ts` / `main.js` 是 9 月实验版的转写稿，**不是本版构建来源**；权威产物为部署目录 `main.js` + 本目录的补丁脚本与回归脚本。改前/改后全套备份见 `.bak-20261112-pre-edge-drag/` 与 `.bak-20261112-post-edge-drag/`。
-- **另一台机器**：Syncthing 会同步本目录。把 `release-1.2.1/` 里的 4 个文件（`main.js` / `manifest.json` / `versions.json` / `styles.css`）复制到该机 `.obsidian/plugins/canvas-mindmap-keyboard/` 即可（**保留自己的 `data.json`**）；也可在该机跑 `node patch_edge_drag.cjs --apply`，再手动把 `manifest.json` 升到 1.2.1、`versions.json` 补条目。
 
 ---
 
