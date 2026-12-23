@@ -255,3 +255,78 @@ If your plugin does not need CSS, delete this file.
     top: calc(100% + 2px);
     text-align: center;
 }
+
+/* === 1.2.2 Focus branch companion UI: status bar + breadcrumbs === */
+.canvas-wrapper.mm-focus-mode,
+.mm-focus-mode {
+    position: relative;
+}
+
+.mm-focus-bar {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10002;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    max-width: min(90%, 720px);
+    padding: 5px 8px;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 8px;
+    background: var(--background-primary);
+    color: var(--text-normal);
+    box-shadow: 0 2px 10px var(--background-modifier-box-shadow);
+    font-size: var(--font-ui-small, 12px);
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow-x: auto;
+    pointer-events: auto;
+}
+
+.mm-focus-bar::before {
+    content: "聚焦中";
+    flex: 0 0 auto;
+    margin-right: 4px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--interactive-accent);
+    color: var(--text-on-accent);
+    font-weight: 600;
+}
+
+.mm-focus-crumb,
+.mm-focus-exit {
+    flex: 0 0 auto;
+    border: none;
+    border-radius: 4px;
+    padding: 2px 6px;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    cursor: pointer;
+}
+
+.mm-focus-crumb:hover,
+.mm-focus-exit:hover {
+    background: var(--background-modifier-hover);
+    color: var(--text-normal);
+}
+
+.mm-focus-crumb.is-current {
+    color: var(--text-normal);
+    font-weight: 600;
+}
+
+.mm-focus-sep {
+    flex: 0 0 auto;
+    color: var(--text-faint);
+    user-select: none;
+}
+
+.mm-focus-exit {
+    margin-left: 6px;
+    border: 1px solid var(--background-modifier-border);
+    color: var(--text-normal);
+}
