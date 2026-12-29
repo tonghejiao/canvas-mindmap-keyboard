@@ -1,10 +1,10 @@
 # canvas-mindmap-keyboard
 
-> Keyboard-first MindMap overlay for Obsidian Canvas: Tab/Enter/Arrow driven, auto-layout, auto-size, **plus collapse/expand, a right-click context menu, drag-to-re-parent, checklist progress indicator, bilingual settings, and branch focus (new in 1.2.2)**.
+> Keyboard-first MindMap overlay for Obsidian Canvas: Tab/Enter/Arrow driven, auto-layout, auto-size, **plus collapse/expand, a right-click context menu, drag-to-re-parent, checklist progress indicator, bilingual settings, branch focus (new in 1.2.2), and left expansion (new in 1.2.4)**.
 >
-> 一个以键盘操作为主的 Obsidian Canvas 思维导图插件：Tab/Enter/方向键驱动、自动布局、自动调整节点尺寸，**并在 1.1.8 中新增了折叠/展开、右键菜单与拖拽改挂父节点，在 1.1.9 中新增清单进度指示器与中英双语设置界面，在 1.2.0 中修复了新建节点进入编辑时边框缩窄的问题，在 1.2.1 中修复了手工拖动连接线刚拖出就消失的问题，在 1.2.2 中新增聚焦分支（只显示选中节点及其下级、状态条面包屑导航、Esc 退出聚焦）**。
+> 一个以键盘操作为主的 Obsidian Canvas 思维导图插件：Tab/Enter/方向键驱动、自动布局、自动调整节点尺寸，**并在 1.1.8 中新增了折叠/展开、右键菜单与拖拽改挂父节点，在 1.1.9 中新增清单进度指示器与中英双语设置界面，在 1.2.2 中新增聚焦分支（只显示选中节点及其下级、状态条面包屑导航、Esc 退出聚焦），在 1.2.4 中新增向左展开（拖连线到上级左侧整树左转、与向右展开镜像、互不遮挡）**。
 >
-> ⚠️ **版本说明**：现行 **1.2.3（2026-12-25）** 修复了聚焦期间自定义快捷键（如 `Alt+.`）失效的问题（详见下方「1.2.3 修复」一节）；1.2.2（2026-12-23）在 1.2.1 连线修复版的基础上新增**聚焦分支**功能（详见「New in 1.2.2」一节）；1.2.1（2026-11-12）是以线上稳定版 1.2.0 为基线的连线修复版。
+> ⚠️ **版本说明**：现行 **1.2.4（2026-12-29）** 新增**向左展开**（详见下方「New in 1.2.4」一节）；1.2.3（2026-12-25）修复了聚焦期间自定义快捷键（如 `Alt+.`）失效的问题（详见下方「1.2.3 修复」一节）；1.2.2（2026-12-23）在 1.2.1 连线修复版的基础上新增**聚焦分支**功能（详见「New in 1.2.2」一节）；1.2.1（2026-11-12）是以线上稳定版 1.2.0 为基线的连线修复版。
 
 ---
 
@@ -51,6 +51,7 @@
 | **Drag to reorder sibling nodes / 拖动节点调整兄弟排序** | **Obsidian Canvas native: drop a node onto another node to re-parent it; the dropped node's position among its siblings follows the drop. Since 1.1.8 the plugin's drag-to-re-parent handles this with cycle-safety and touch support (a node dropped onto its ancestor is flattened to the same level).** | **File name contains the configured keyword + drag enabled** |
 | **Checklist progress indicator** (new in 1.1.9) | **Parses `- [ ]` / `- [x]` and shows the completion ratio — a capsule bar above the node's top border (done/remaining two-colour + salmon-flesh striations) or a pie ring in the top-left corner. Optional junction percentage badge above the seam and an optional `n/N` counter directly below that badge (just under the bar, inside the node frame; pinned to the inner top-left/right corner at `0%`/`100%`); adjustable bar length and height.** | **Enabled in settings; works on any `.canvas`** |
 | **Branch focus / 聚焦分支** (new in 1.2.2) | **Right-click a node → Focus this branch: only that node and its descendants stay visible; ancestor nodes are temporarily hidden from the view (not deleted, the canvas file is never modified). Comes with a floating status bar, clickable breadcrumbs, view auto-fit, and `Esc` to exit. See the "New in 1.2.2" section below.** | **File name contains the configured keyword** |
+| **Left expansion / 向左展开** (new in 1.2.4) | **Enable in settings, then drag the root endpoint of a node's parent edge to the parent's LEFT side: that node and its whole subtree flip to left expansion (an exact mirror of the default right expansion, overlap-free). Drag back to the right to restore. Tab/Enter on left-side nodes and drag-to-re-parent all follow the current side. See the "New in 1.2.4" section below.** | **File name contains the configured keyword + the left-expansion toggle is on** |
 
 ---
 
@@ -207,6 +208,26 @@ Right-click any canvas node to get 5 actions:
 - 此前新建节点后输入第一个字，节点边框会立刻缩到输入内容的宽度（有时塌成一列窄条）。
 - 现在编辑阶段节点**保持创建时的宽度**：`node.isEditing` 时尺寸保持 `width: node.width` 不变；**退出编辑时**才一次性按内容重算宽高并自动排版。行为恢复为"编辑时不缩、提交时再调"。
 - 已**移除**「进度条额外垂直间距」设置项；进度条/徽标与上方节点重叠，改由全局垂直间距（默认 30）或手动拉宽节点解决。
+
+---
+
+## New in 1.2.4 / 1.2.4 新增功能：向左展开 Left expansion
+
+**EN** — Turn on **Left expansion（向左展开）** in settings and a whole subtree can grow to the LEFT of its parent, an exact horizontal mirror of the default right expansion:
+
+- **Drag to flip a whole subtree** — grab the **root endpoint** (the end attached to the parent) of the edge between node A and its parent, drag it to the parent's **left** side and release: A and all of its descendants flip to left expansion in one relayout. Drag it back to the right side to restore the default. Collapsed subtrees, colored (non-tree) edges and saved collapse states are untouched.
+- **Same-side editing** — `Tab` on a left-side node creates its child on the left; `Enter` on a left-side node creates its sibling on the left; drag-to-re-parent (drop A onto B) hangs A on the side B currently grows to. New edges are created with mirrored endpoints automatically.
+- **Overlap-free mixed layout** — left-hung and right-hung sibling subtrees coexist around the same parent; each side stacks vertically and is centered on the parent node, so dragging a first node to the left reproduces the "new first child" position and each additional one stacks like a newly added child.
+- **Edge endpoints are normalized** — after every relayout, tree edges get `right/left` endpoints on right-hung branches and `left/right` on left-hung branches, so connections visually snap to the correct sides.
+- **Simplified surface** — the context-menu「子级展开方向」experiment was removed before release; direction changes now happen only by dragging the edge root endpoint. Leftover records from the experiment are cleaned up automatically on first load.
+
+**中文** —— 在设置中开启**向左展开**后，整棵子树可以在父节点**左侧**生长，是默认向右展开的严格水平镜像：
+
+- **拖边整树转向** —— 抓住某节点与上级连线**连在上级一端的根部端点**，拖到上级**左侧**松手：该节点及其全部后代整体改为向左展开；拖回右侧即恢复默认。折叠子树、彩色（非树）连线、已保存的折叠状态均不受影响。
+- **同侧编辑** —— 左侧节点上按 `Tab` 在左侧新建子节点；按 `Enter` 在左侧新建同级节点；拖拽挂父级（把 A 拖到 B 上）时 A 挂到 B 当前生长的一侧。新连线的两端点自动镜像生成。
+- **左右混排互不遮挡** —— 同一父节点下左挂与右挂的子树共存；左右两列各自垂直堆叠并以父节点中心对齐，第一个拖到左侧的节点落在「新建第 1 个左子节点」的位置，再拖一个则像新增第 2 个子节点一样依次堆叠。
+- **连线端点自动归一化** —— 每次重排后，右挂分支的树边端点统一为 `right/left`，左挂分支统一为 `left/right`，连线始终贴合正确一侧。
+- **发布面精简** —— 开发过程中的右键「子级展开方向」实验入口已在发布前移除；现在改变展开方向的唯一途径是拖动连线根部端点。实验遗留的记录会在首次加载时自动清理。
 
 ---
 
