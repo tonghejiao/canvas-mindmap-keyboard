@@ -4,7 +4,7 @@
 >
 > 一个以键盘操作为主的 Obsidian Canvas 思维导图插件：Tab/Enter/方向键驱动、自动布局、自动调整节点尺寸，**并在 1.1.8 中新增了折叠/展开、右键菜单与拖拽改挂父节点，在 1.1.9 中新增清单进度指示器与中英双语设置界面，在 1.2.2 中新增聚焦分支（只显示选中节点及其下级、状态条面包屑导航、Esc 退出聚焦），在 1.2.4 中新增向左展开（拖连线到上级左侧整树左转、与向右展开镜像、互不遮挡）**。
 >
-> ⚠️ **版本说明**：现行 **1.2.4（2026-12-29）** 新增**向左展开**（详见下方「New in 1.2.4」一节）；1.2.3（2026-12-25）修复了聚焦期间自定义快捷键（如 `Alt+.`）失效的问题（详见下方「1.2.3 修复」一节）；1.2.2（2026-12-23）在 1.2.1 连线修复版的基础上新增**聚焦分支**功能（详见「New in 1.2.2」一节）；1.2.1（2026-11-12）是以线上稳定版 1.2.0 为基线的连线修复版。
+> ⚠️ **版本说明**：现行 **1.2.5（2026-12-29）** 修复 bug —— 修复「全部折叠后再展开时左挂子树部分节点跑右侧」的问题（详见下方「1.2.5 修复」一节）；1.2.4（2026-12-29）新增**向左展开**（详见下方「New in 1.2.4」一节）；1.2.3（2026-12-25）修复了聚焦期间自定义快捷键（如 `Alt+.`）失效的问题（详见下方「1.2.3 修复」一节）；1.2.2（2026-12-23）新增**聚焦分支**（详见「New in 1.2.2」一节）；1.2.1（2026-11-12）是以线上稳定版 1.2.0 为基线的连线修复版。
 
 ---
 
@@ -208,6 +208,14 @@ Right-click any canvas node to get 5 actions:
 - 此前新建节点后输入第一个字，节点边框会立刻缩到输入内容的宽度（有时塌成一列窄条）。
 - 现在编辑阶段节点**保持创建时的宽度**：`node.isEditing` 时尺寸保持 `width: node.width` 不变；**退出编辑时**才一次性按内容重算宽高并自动排版。行为恢复为"编辑时不缩、提交时再调"。
 - 已**移除**「进度条额外垂直间距」设置项；进度条/徽标与上方节点重叠，改由全局垂直间距（默认 30）或手动拉宽节点解决。
+
+---
+
+## 1.2.5 修复 / Fixed in 1.2.5：折叠再展开后左挂子树跑右
+
+**EN** — **Fix a bug**: after collapsing all nodes and then expanding them again on a canvas with left-expanded branches, some left-hung descendants could flip to the right side and overlap their parent. Root cause: the edge-direction normalization pass at the end of `mmLayoutTrees` iterated over *all* edges including hidden collapsed subtrees, whose nodes had no direction record and therefore defaulted to `right`; the subsequent drag-adoption pass misread those rewritten hidden edges as a user drag intent and wrote `right` into the per-canvas `expandSides` store, poisoning the inherited side of the whole subtree. 1.2.5 adds a `visited` guard so only edges of nodes actually laid out in this pass are normalized, leaving hidden subtree edges untouched. If you already hit the bug on an existing canvas, delete the polluted `expandSides` entries (or clear `expandSides` for that canvas in plugin data) once; new collapse/expand cycles no longer create them. See `CHANGELOG-1.2.5.md`.
+
+**中文** —— **修复 bug**：含左向分支的画布在「全部折叠 → 再展开」后，左挂子树中部分子节点会翻到父节点右侧并发生重叠。根因：布局引擎 `mmLayoutTrees` 末段的「边方向归一化」遍历了**所有**边，折叠隐藏的子树节点没有参与本次布局（无方向记录）而被默认按右向 `right` 重写；随后「拖边采纳」把被改写的隐藏边误判为你的拖边意图，将 `right` 写入 `expandSides` 挂侧记录，沿继承链污染整棵子树。1.2.5 给边重写加了 `visited` 守卫——只归一化本次实际参与布局的节点边，隐藏子树边保持原值。若已有画布被污染，清理一次该画布的 `expandSides` 中错误记录即可；修复后新的折叠/展开循环不会再产生污染。详见 `CHANGELOG-1.2.5.md`。
 
 ---
 
